@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kinetrexa | Premium Library Management System</title>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+    <!-- Glowing background circles -->
+    <div class="bg-glow-container">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+
+    <!-- Spinner Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="spinner"></div>
+        <h2 style="font-weight: 600; letter-spacing: -0.5px;">Loading System...</h2>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Authentication View (Login / Register) -->
+    <div id="auth-view" class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <i class="fas fa-book-reader logo-icon-large"></i>
+                <h1 id="auth-title">Welcome Back</h1>
+                <p id="auth-subtitle">Sign in to manage your library books</p>
+            </div>
+            
+            <form id="login-form">
+                <!-- Registration Specific Name Field -->
+                <div class="form-group" id="register-fields" style="display: none;">
+                    <label class="form-label" for="reg-name">Full Name</label>
+                    <div class="form-input-wrapper">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="reg-name" class="form-input" placeholder="John Doe">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="auth-email">Email Address</label>
+                    <div class="form-input-wrapper">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="auth-email" class="form-input" placeholder="member@library.com" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="auth-password">Password</label>
+                    <div class="form-input-wrapper">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="auth-password" class="form-input" placeholder="••••••••" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn-submit">
+                    <span id="auth-submit-btn-text">Sign In</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+            
+            <div class="auth-footer">
+                <span id="toggle-auth-prefix">Don't have an account? </span>
+                <a id="toggle-auth-link" class="auth-link">Sign up here</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard View -->
+    <div id="dashboard-view" class="dashboard-layout" style="display: none;">
+        
+        <!-- Header Navbar -->
+        <header class="nav-header">
+            <div class="logo-section" data-view="catalog">
+                <i class="fas fa-book-reader logo-icon"></i>
+                <span class="logo-text">KINETREXA</span>
+            </div>
+            
+            <nav class="nav-links" id="nav-links">
+                <a class="nav-item active" data-view="catalog">
+                    <i class="fas fa-search"></i> Catalog
+                </a>
+                <a class="nav-item" data-view="borrows">
+                    <i class="fas fa-history"></i> My Loans
+                </a>
+                <a class="nav-item librarian-only" data-view="admin" style="display: none;">
+                    <i class="fas fa-chart-pie"></i> Librarian Dashboard
+                </a>
+            </nav>
+            
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <div class="user-profile-badge" id="user-profile-badge">
+                    <div class="user-avatar" id="user-avatar-char"><i class="fas fa-user-circle"></i></div>
+                    <div class="user-meta">
+                        <span class="user-name" id="user-name">User Name</span>
+                        <div style="display:flex; align-items:center; margin-top:2px;">
+                            <span class="role-badge" id="user-role">Member</span>
+                            <span class="status-badge" id="user-status">Active</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn-logout" id="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Workspace Contents -->
+        <main class="dashboard-content">
+
+            <!-- Catalog View Section -->
+            <section id="catalog-view" class="view-section active">
+                <div class="content-header">
+                    <div class="page-title">
+                        <h2>Library Catalog</h2>
+                        <p>Browse books, filter genres, and borrow copies</p>
+                    </div>
+                    
+                    <div class="action-row">
+                        <div class="search-wrapper">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="search-input" class="search-input" placeholder="Search title, author, isbn or genre...">
+                        </div>
+                        <button class="btn-primary" id="btn-search">Search</button>
+                        <button class="btn-primary librarian-only" id="btn-add-book" style="display: none;">
+                            <i class="fas fa-plus"></i> Add Book
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grid of books -->
+                <div class="books-grid" id="books-grid">
+                    <!-- Dynamic rendering via app.js -->
+                </div>
+            </section>
+
+            <!-- My Borrowing History Section -->
+            <section id="borrows-view" class="view-section">
+                <div class="content-header">
+                    <div class="page-title">
+                        <h2>My Loans & History</h2>
+                        <p>Manage borrowed books, due dates, and outstanding fines</p>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Book Title</th>
+                                <th>Borrow Date</th>
+                                <th>Due Date</th>
+                                <th>Return Date</th>
+                                <th>Status</th>
+                                <th>Fines</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="borrows-table-body">
+                            <!-- Dynamic rendering -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Librarian Dashboard Section -->
+            <section id="admin-view" class="view-section">
+                <div class="content-header">
+                    <div class="page-title">
+                        <h2>Librarian Administration Console</h2>
+                        <p>Track metrics, view system transaction history, and collect overdue fines</p>
+                    </div>
+                    
+                    <div>
+                        <button class="btn-primary" id="btn-trigger-overdue">
+                            <i class="fas fa-sync-alt"></i> Run Overdue Job
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Widgets grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Total Books</h3>
+                            <div class="stat-number" id="w-total-books">0</div>
+                        </div>
+                        <div class="stat-icon-wrapper icon-blue">
+                            <i class="fas fa-book"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Available Copies</h3>
+                            <div class="stat-number" id="w-available-books">0</div>
+                        </div>
+                        <div class="stat-icon-wrapper icon-emerald">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Active Borrows</h3>
+                            <div class="stat-number" id="w-active-borrows">0</div>
+                        </div>
+                        <div class="stat-icon-wrapper icon-purple">
+                            <i class="fas fa-bookmark"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Overdue Loans</h3>
+                            <div class="stat-number" id="w-overdue-loans">0</div>
+                        </div>
+                        <div class="stat-icon-wrapper icon-rose">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card" id="w-fines-container">
+                        <div class="stat-info">
+                            <h3>Total Outstanding Fines</h3>
+                            <div class="stat-number" id="w-total-fines">$0.00</div>
+                        </div>
+                        <div class="stat-icon-wrapper icon-rose">
+                            <i class="fas fa-hand-holding-usd"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Administrative Sub-Tables -->
+                <h3 style="margin-bottom: 15px; font-weight: 700; font-size:1.3rem;">Recent System Transactions</h3>
+                <div class="table-container" style="margin-bottom: 40px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Book Title</th>
+                                <th>User Email</th>
+                                <th>Borrow Date</th>
+                                <th>Due Date</th>
+                                <th>Return Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-history-table-body">
+                            <!-- Dynamic rendering -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3 style="margin-bottom: 15px; font-weight: 700; font-size:1.3rem;">Unpaid System Fines</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User Email</th>
+                                <th>Book Title</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-fines-table-body">
+                            <!-- Dynamic rendering -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Register/Edit Book Modal dialog -->
+    <div id="book-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-title">Register New Book</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            
+            <form id="book-form">
+                <input type="hidden" id="book-id">
+                
+                <div class="form-group">
+                    <label class="form-label" for="book-isbn">ISBN Code</label>
+                    <div class="form-input-wrapper">
+                        <i class="fas fa-barcode" style="left:15px"></i>
+                        <input type="text" id="book-isbn" class="form-input" style="padding-left:45px" placeholder="e.g. 978-0132350884" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="book-title">Book Title</label>
+                    <div class="form-input-wrapper">
+                        <i class="fas fa-book" style="left:15px"></i>
+                        <input type="text" id="book-title" class="form-input" style="padding-left:45px" placeholder="e.g. Clean Code" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="book-author">Author Name</label>
+                    <div class="form-input-wrapper">
+                        <i class="fas fa-pen-nib" style="left:15px"></i>
+                        <input type="text" id="book-author" class="form-input" style="padding-left:45px" placeholder="e.g. Robert C. Martin" required>
+                    </div>
+                </div>
+                
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="book-publisher">Publisher</label>
+                        <div class="form-input-wrapper">
+                            <i class="fas fa-building" style="left:15px"></i>
+                            <input type="text" id="book-publisher" class="form-input" style="padding-left:45px" placeholder="Prentice Hall">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="book-year">Pub. Year</label>
+                        <div class="form-input-wrapper">
+                            <i class="fas fa-calendar-alt" style="left:15px"></i>
+                            <input type="number" id="book-year" class="form-input" style="padding-left:45px" placeholder="2008">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="book-genre">Genre</label>
+                        <div class="form-input-wrapper">
+                            <i class="fas fa-tag" style="left:15px"></i>
+                            <input type="text" id="book-genre" class="form-input" style="padding-left:45px" placeholder="Programming">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="book-copies">Total Copies</label>
+                        <div class="form-input-wrapper">
+                            <i class="fas fa-copy" style="left:15px"></i>
+                            <input type="number" id="book-copies" class="form-input" style="padding-left:45px" value="1" min="1" required>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="book-shelf">Shelf Location</label>
+                    <div class="form-input-wrapper">
+                        <i class="fas fa-map-marker-alt" style="left:15px"></i>
+                        <input type="text" id="book-shelf" class="form-input" style="padding-left:45px" placeholder="e.g. A-42">
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn-submit" style="margin-top:20px;">
+                    <span>Save Book Record</span>
+                    <i class="fas fa-check"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Configuration File -->
+    <script src="/static/config.js"></script>
+    <!-- Main JavaScript Application File -->
+    <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# Render Blueprint Specification
+# Use this to deploy the entire stack (FastAPI + PostgreSQL) automatically with a single click.
+databases:
+  - name: kinetrexa-library-db
+    databaseName: library_db
+    user: db_admin
+    plan: free
+
+services:
+  - type: web
+    name: kinetrexa-library-system
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn ui.web.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kinetrexa-library-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
